@@ -96,7 +96,7 @@ describe("component functionality", () => {
     window.history.replaceState({}, "", "/");
   });
 
-  test("mock fetch", async () => {
+  test("mock fetch works", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() => {
@@ -119,8 +119,62 @@ describe("component functionality", () => {
 
     render(<App />);
 
+    expect(await screen.findByText("Product-0"));
     expect(await screen.findByText("Product-1"));
+    expect(await screen.findByText("Product-2"));
+    expect(await screen.findByText("Product-3"));
+    expect(await screen.findByText("Product-4"));
   });
 
-  test("updates quantity on the Cart page when the input is submitted", () => {});
+  test("updates quantity on the Cart page when the input is updated to 4", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => {
+        const products = [];
+
+        for (let i = 0; i <= 5; i++) {
+          products.push({
+            id: i,
+            title: `Product-${i}`,
+            image: "imageUrl",
+            price: 1,
+          });
+        }
+
+        return Promise.resolve({
+          json: () => Promise.resolve(products),
+        });
+      }),
+    );
+
+    render(<App />);
+
+    const user = userEvent.setup();
+
+    const inputs = await screen.findAllByLabelText("Quantity:");
+    const buttons = await screen.findAllByRole("button", {
+      name: "Add to Cart",
+    });
+
+    // add items from the shopping page
+    await user.type(inputs[0], "1");
+    await user.click(buttons[0]);
+
+    // navigate to the Cart page
+    await user.click(screen.getByRole("link", { name: "Shopping Cart" }));
+
+    // click the edit button
+    const editButton = await screen.findByRole("button", { name: "Edit" });
+    await user.click(editButton);
+
+    // clear input and type "4"
+    const input = await screen.findByRole("spinbutton");
+    await user.clear(input);
+    await user.type(input, "4");
+
+    const confirm = await screen.findByRole("button", { name: "Confirm" });
+    await user.click(confirm);
+
+    expect(await screen.findByText("Quantity: 4"));
+  });
 });
