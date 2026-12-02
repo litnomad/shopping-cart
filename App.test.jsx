@@ -32,7 +32,7 @@ test("Add to Cart buttons appear on the Shopping page", async () => {
   expect(await screen.findAllByRole("button", { name: "Add to Cart" }));
 });
 
-test("updates in real time to Shopping Cart (2) when input of the quantity is 2 and Add to Cart is clicked", async () => {
+test("updates to Shopping Cart (2) in real time when input of the quantity is 2 and Add to Cart is clicked", async () => {
   const user = userEvent.setup();
 
   render(<App />);
@@ -48,7 +48,7 @@ test("updates in real time to Shopping Cart (2) when input of the quantity is 2 
   expect(screen.getByText("(2)")).toBeInTheDocument();
 });
 
-test("quantity of 2 is also displayed on the Cart page when items are added", async () => {
+test("quantity of 2 is displayed on the Cart page when items are added", async () => {
   const user = userEvent.setup();
 
   render(<App />);
@@ -58,14 +58,17 @@ test("quantity of 2 is also displayed on the Cart page when items are added", as
     name: "Add to Cart",
   });
 
+  // add items on the main page
   await user.type(inputs[0], "2");
   await user.click(buttons[0]);
+
+  // navigate to the Cart page
   await user.click(screen.getByRole("link", { name: "Shopping Cart" }));
 
   expect(screen.getByText("Quantity: 2")).toBeInTheDocument();
 });
 
-test("renders input on the Cart page when the edit button is clicked next to the quantity", async () => {
+test("toggles input when the edit button is clicked on the Cart page ", async () => {
   const user = userEvent.setup();
 
   const mockItems = [
@@ -80,59 +83,20 @@ test("renders input on the Cart page when the edit button is clicked next to the
 
   render(<Cart items={mockItems} />);
 
-  const edit = await screen.findByRole("button", { name: "Edit" });
-  await user.click(edit);
+  const editButton = await screen.findByRole("button", { name: "Edit" });
+  await user.click(editButton);
   const input = await screen.findAllByRole("spinbutton");
 
   expect(input.length).toEqual(1);
 });
 
-test.skip("updates quantity on the Cart page when the input is submitted", async () => {
-  const user = userEvent.setup();
-
-  const mockItems = [
-    {
-      id: 1,
-      product: "product",
-      image: "image",
-      price: 1,
-      quantity: "2",
-    },
-  ];
-
-  const mockChange = vi.fn((event) => {
-    event.preventDefault();
-
-    const data = new FormData(event.currentTarget);
-
-    return [{ ...mockItems, quantity: data.get("quantity") }];
-  });
-
-  render(<Cart items={mockItems} handleChange={mockChange} />);
-
-  const edit = await screen.findByRole("button", { name: "Edit" });
-  await user.click(edit);
-  const input = await screen.findByRole("spinbutton");
-  await user.clear(input);
-  await user.type(input, "1");
-  const submit = await screen.findByRole("button", { name: "Confirm" });
-  await user.click(submit);
-
-  expect(mockChange).toHaveBeenCalledTimes(1);
-
-  const text = await screen.findByText("1");
-
-  expect(text).toBeInTheDocument();
-});
-
-describe("mock", () => {
-
-  // resets location url from previous test
+// resets navigation from previous test
+describe("component functionality", () => {
   beforeEach(() => {
     window.history.replaceState({}, "", "/");
   });
 
-  test("fetch products", async () => {
+  test("mock fetch", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() => {
