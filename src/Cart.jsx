@@ -1,4 +1,5 @@
 import { useState } from "react";
+import styles from './styles.module.css'
 
 export default function Cart({ items, handleChange }) {
   const [onEdit, setEdit] = useState(false);
@@ -8,7 +9,7 @@ export default function Cart({ items, handleChange }) {
       <h1>Cart</h1>
       {items?.map((item) => {
         return (
-          <div key={item.id} className="card">
+          <div key={item.id} className={styles.card}>
             <div className="product">{item.product}</div>
             {!onEdit && (
               <>

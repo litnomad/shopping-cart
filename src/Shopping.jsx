@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import styles from "./styles.module.css";
 
 export default function Shop({ handleSubmit }) {
   const [products, setProducts] = useState([]);
@@ -31,13 +32,13 @@ export default function Shop({ handleSubmit }) {
   return (
     <div>
       <h1>Shopping page!</h1>
-      <div>
+      <div className={styles.product}>
         {products.map((product) => {
           return (
             <div key={product.id}>
               <h2>{product.title}</h2>
-              <img src={product.image} />
-              <p>{product.price}</p>
+              <img src={product.image} className={styles.image} />
+              <p>${product.price}</p>
               <form action="" onSubmit={handleSubmit}>
                 <label htmlFor={product.id}>Quantity:</label>
                 <input

@@ -1,0 +1,19 @@
+h2 {
+  font-size: 14pt;
+}
+
+.product {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 50px;
+}
+
+.image {
+  width: 200px;
+  height: auto;
+}
+
+.card {
+  display: flex;
+  justify-content: space-between;
+}
